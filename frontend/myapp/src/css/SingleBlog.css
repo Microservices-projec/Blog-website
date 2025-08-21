@@ -1,0 +1,15 @@
+.single-blog {
+  padding: 30px;
+  font-family: Georgia, serif;
+}
+
+.single-blog h2 {
+  color: #8e44ad;
+  margin-bottom: 15px;
+}
+
+.single-blog p {
+  line-height: 1.6;
+  font-size: 18px;
+  color: #2c3e50;
+}

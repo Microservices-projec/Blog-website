@@ -1,0 +1,28 @@
+.blogs-container {
+  padding: 20px;
+  font-family: Arial, sans-serif;
+}
+
+.blogs-container h2 {
+  color: #34495e;
+  margin-bottom: 20px;
+}
+
+.blogs-list {
+  list-style: none;
+  padding: 0;
+}
+
+.blogs-list li {
+  margin: 10px 0;
+}
+
+.blogs-list a {
+  text-decoration: none;
+  color: #2980b9;
+  font-weight: bold;
+}
+
+.blogs-list a:hover {
+  text-decoration: underline;
+}
