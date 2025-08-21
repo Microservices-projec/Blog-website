@@ -44,6 +44,20 @@ app.post("/api/blogs", (req, res) => {
   });
 });
 
+// Update blog
+app.put("/api/blogs/:id", (req, res) => {
+  const { title, content } = req.body;
+  db.query(
+    "UPDATE blogs SET title = ?, content = ? WHERE id = ?",
+    [title, content, req.params.id],
+    (err, result) => {
+      if (err) throw err;
+      res.json({ message: "Blog updated" });
+    }
+  );
+});
+
+
 // Get single blog
 app.get("/api/blogs/:id", (req, res) => {
   db.query("SELECT * FROM blogs WHERE id = ?", [req.params.id], (err, result) => {
