@@ -1,4 +1,3 @@
-// server.js
 const express = require("express");
 const mysql = require("mysql2");
 const bodyParser = require("body-parser");
@@ -8,9 +7,18 @@ const app = express();
 app.use(cors());
 app.use(bodyParser.json());
 
-// MySQL Connection
+//  Serve frontend files
+app.use(express.static(path.join(__dirname, "../frontend")));
+
+// agar koi direct route ho toh index.html serve karna (SPA ke liye)
+app.get("/", (req, res) => {
+  res.sendFile(path.join(__dirname, "../frontend/index.html"));
+});
+
+// ---------- MySQL + API Routes ----------
+
 const db = mysql.createConnection({
-  host: "localhost", // agar docker container mein hai toh mysql-service
+  host: "localhost",
   user: "root",
   password: "root",
   database: "blogdb"
@@ -26,7 +34,6 @@ db.query(`
   )
 `);
 
-// ✅ API Routes
 // Get all blogs
 app.get("/api/blogs", (req, res) => {
   db.query("SELECT * FROM blogs ORDER BY created_at DESC", (err, results) => {
@@ -35,7 +42,7 @@ app.get("/api/blogs", (req, res) => {
   });
 });
 
-// Add a blog
+// Add blog
 app.post("/api/blogs", (req, res) => {
   const { title, content } = req.body;
   db.query("INSERT INTO blogs (title, content) VALUES (?, ?)", [title, content], (err, result) => {
@@ -43,20 +50,6 @@ app.post("/api/blogs", (req, res) => {
     res.json({ message: "Blog added", id: result.insertId });
   });
 });
-
-// Update blog
-app.put("/api/blogs/:id", (req, res) => {
-  const { title, content } = req.body;
-  db.query(
-    "UPDATE blogs SET title = ?, content = ? WHERE id = ?",
-    [title, content, req.params.id],
-    (err, result) => {
-      if (err) throw err;
-      res.json({ message: "Blog updated" });
-    }
-  );
-});
-
 
 // Get single blog
 app.get("/api/blogs/:id", (req, res) => {
@@ -66,12 +59,21 @@ app.get("/api/blogs/:id", (req, res) => {
   });
 });
 
+// Update blog
+app.put("/api/blogs/:id", (req, res) => {
+  const { title, content } = req.body;
+  db.query("UPDATE blogs SET title = ?, content = ? WHERE id = ?", [title, content, req.params.id], (err) => {
+    if (err) throw err;
+    res.json({ message: "Blog updated" });
+  });
+});
+
 // Delete blog
 app.delete("/api/blogs/:id", (req, res) => {
-  db.query("DELETE FROM blogs WHERE id = ?", [req.params.id], (err, result) => {
+  db.query("DELETE FROM blogs WHERE id = ?", [req.params.id], (err) => {
     if (err) throw err;
     res.json({ message: "Blog deleted" });
   });
 });
 
-app.listen(5000, () => console.log("Backend running on http://localhost:5000"));
+app.listen(5000, () => console.log("✅ Server running at http://localhost:5000"));
