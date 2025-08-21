@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>My Blog</title>
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      max-width: 800px;
+      margin: 20px auto;
+      padding: 20px;
+      background: #f9f9f9;
+    }
+    .card {
+      margin-bottom: 15px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1 class="text-center mb-4">📚 My Blog</h1>
+
+    <!-- Blog Form -->
+    <form id="blogForm" class="mb-4">
+      <div class="mb-3">
+        <input type="text" id="title" class="form-control" placeholder="Blog Title" required />
+      </div>
+      <div class="mb-3">
+        <textarea id="content" class="form-control" placeholder="Write your content here..." required></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary">Add Blog</button>
+      <button type="button" id="updateBtn" class="btn btn-success d-none">Update Blog</button>
+    </form>
+
+    <hr>
+
+    <!-- Blog List -->
+    <div id="blogs"></div>
+  </div>
+
+  <script>
+    const apiUrl = "http://localhost:5000/api/blogs";
+    let editBlogId = null;
+
+    // Fetch and display blogs
+    async function loadBlogs() {
+      const res = await fetch(apiUrl);
+      const blogs = await res.json();
+      document.getElementById("blogs").innerHTML = blogs
+        .map(b => `
+          <div class="card">
+            <div class="card-body">
+              <h5 class="card-title">${b.title}</h5>
+              <p class="card-text">${b.content}</p>
+              <small class="text-muted">${new Date(b.created_at).toLocaleString()}</small>
+              <div class="mt-2">
+                <button class="btn btn-sm btn-warning" onclick="editBlog(${b.id}, '${b.title}', '${b.content}')">Edit</button>
+                <button class="btn btn-sm btn-danger" onclick="deleteBlog(${b.id})">Delete</button>
+              </div>
+            </div>
+          </div>
+        `)
+        .join("");
+    }
+
+    // Add new blog
+    document.getElementById("blogForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const title = document.getElementById("title").value;
+      const content = document.getElementById("content").value;
+      
+      await fetch(apiUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title, content })
+      });
+      loadBlogs();
+      e.target.reset();
+    });
+
+    // Edit blog (fill form)
+    function editBlog(id, title, content) {
+      document.getElementById("title").value = title;
+      document.getElementById("content").value = content;
+      editBlogId = id;
+      document.getElementById("updateBtn").classList.remove("d-none");
+    }
+
+    // Update blog
+    document.getElementById("updateBtn").addEventListener("click", async () => {
+      const title = document.getElementById("title").value;
+      const content = document.getElementById("content").value;
+
+      await fetch(`${apiUrl}/${editBlogId}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title, content })
+      });
+
+      editBlogId = null;
+      document.getElementById("blogForm").reset();
+      document.getElementById("updateBtn").classList.add("d-none");
+      loadBlogs();
+    });
+
+    // Delete blog
+    async function deleteBlog(id) {
+      await fetch(`${apiUrl}/${id}`, { method: "DELETE" });
+      loadBlogs();
+    }
+
+    loadBlogs();
+  </script>
+</body>
+</html>
+{% comment %} http://127.0.0.1:5500/frontend/index.html running on this port {% endcomment %}
